@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bemvelo Creations - Premium Home Decor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+
+    .product-card { transition: all 0.3s ease; }
+    .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+
+    .category-filter.active { background: linear-gradient(135deg, #7a54d3 0%, #A855F7 100%); color: white; }
+    .hero-gradient { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
+
+    .cart-badge { animation: bounce 0.5s ease; }
+    @keyframes bounce {
+      0%,20%,60%,100%{transform:translateY(0);}
+      40%{transform:translateY(-10px);}
+      80%{transform:translateY(-5px);}
+    }
+
+    .currency-symbol { font-size: 0.9em; }
+  </style>
+</head>
+<body class="bg-gray-50 font-inter">
+  <!-- Header -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <h1 class="text-2xl font-playfair font-bold text-gray-900">Bemvelo Creations</h1>
+            <p class="text-xs text-gray-500 font-inter">All Things Events</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <button class="text-gray-600 hover:text-gray-900 transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </button>
+          <button id="cart-btn" class="relative text-gray-600 hover:text-gray-900 transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9"></path>
+            </svg>
+            <span id="cart-count" class="absolute -top-2 -right-2 bg-purple-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-gradient py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-4xl md:text-6xl font-playfair font-bold text-gray-900 mb-6">PREMIUM DECOR</h2>
+      <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+        Transforming Moments into Memories. At Bemvelo Creations, we specialize in creating unforgettable experiences with our unique and elegant décor services.
+      </p>
+      <button onclick="document.getElementById('catalog').scrollIntoView({behavior: 'smooth'})" 
+        class="bg-purple-600 hover:bg-purple-700 text-white px-10 py-4 rounded-lg font-semibold text-lg transition-all transform hover:scale-105">
+        Party Setups
+      </button>
+    </div>
+  </section>
+
+  <!-- Category Filter -->
+  <section class="bg-white py-8 border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="filterProducts('all')" class="category-filter active px-8 py-3 rounded-full border border-gray-300 hover:border-purple-600 transition-all font-medium">All Collections</button>
+        <button onclick="filterProducts('party')" class="category-filter px-8 py-3 rounded-full border border-gray-300 hover:border-purple-600 transition-all font-medium">Party</button>
+        <button onclick="filterProducts('picnic')" class="category-filter px-8 py-3 rounded-full border border-gray-300 hover:border-purple-600 transition-all font-medium">Picnic</button>
+        <button onclick="filterProducts('bedroom')" class="category-filter px-8 py-3 rounded-full border border-gray-300 hover:border-purple-600 transition-all font-medium">Bedroom</button>
+        <button onclick="filterProducts('restaurants')" class="category-filter px-8 py-3 rounded-full border border-gray-300 hover:border-purple-600 transition-all font-medium">Restaurants</button>
+        <button onclick="filterProducts('gifting')" class="category-filter px-8 py-3 rounded-full border border-gray-300 hover:border-purple-600 transition-all font-medium">Gifting</button>
+        <button onclick="filterProducts('hire')" class="category-filter px-8 py-3 rounded-full border border-gray-300 hover:border-purple-600 transition-all font-medium">Hire</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Catalog -->
+  <section id="catalog" class="py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+      <div class="bg-white rounded-xl max-w-lg w-full p-8 max-h-96 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-2xl font-playfair font-bold">Shopping Cart</h3>
+          <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="cart-items" class="space-y-4 mb-6"></div>
+        <div class="border-t pt-6">
+          <div class="flex justify-between items-center mb-6">
+            <span class="text-xl font-bold">Total: <span class="currency-symbol">R</span><span id="cart-total">0.00</span></span>
+          </div>
+          <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold text-lg transition-colors">Proceed to Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      {
+        id: 1,
+        name: "Party Table Setup",
+        price: 1500.00,
+        category: "party",
+        description: "Fully decorated table with table accessories and center pieces.",
+        image: `<img src="images/party1.jpg" alt="Party Decor setup" class="w-full h-full"/>`
+      },
+      {
+        id: 2,
+        name: "Picnic Setup",
+        price: 500.00,
+        category: "picnic",
+        description: "Picnic table catered to your expectations.",
+        image: `<img src="images/picnic1.jpg" alt="Picnic Setup" class="w-full h-full"/>`
+      },
+      {
+        id: 3,
+        name: "Bedroom Decor",
+        price: 500.00,
+        category: "bedroom",
+        description: "Romantic balloon decoration in rooms.",
+        image: `<img src="images/bedroom1.jpg" alt="Bedroom Decor" class="w-full h-full"/>`
+      },
+      {
+        id: 4,
+        name: "Restaurant Party Setup",
+        price: 1500.00,
+        category: "restaurants",
+        description: "Your party theme at your favourite restaurant.",
+        image: `<img src="images/restaurant1.jpg" alt="Restaurant Setup" class="w-full h-full"/>`
+      },
+      {
+        id: 5,
+        name: "Gift Packaging",
+        price: 500.00,
+        category: "gifting",
+        description:"Creating beautiful gifting packages.",
+        image: `<img src="images/gift1.jpg" alt="Gift Packaging" class="w-full h-full"/>`
+      },
+      {
+        id: 6,
+        name: "Hire Equipment",
+        price: 0.00,
+        category: "hire",
+        description: "DIY party essentials for hire.",
+        image: `<img src="images/hire1.jpg" alt="Hire Equipment" class="w-full h-full"/>`
+      }
+    ];
+
+    let cart = [];
+    let currentFilter = 'all';
+
+    function initCatalog() { renderProducts(); }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const filteredProducts = currentFilter === 'all' ? products : products.filter(p => p.category === currentFilter);
+      grid.innerHTML = filteredProducts.map(product => `
+        <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden" data-category="${product.category}">
+          <div class="h-64 flex items-center justify-center p-8">${product.image}</div>
+          <div class="p-6">
+            <h3 class="font-playfair font-semibold text-xl mb-3 text-gray-900">${product.name}</h3>
+            <p class="text-gray-600 text-sm mb-4 leading-relaxed">${product.description}</p>
+            <div class="flex justify-between items-center">
+              <span class="text-2xl font-bold text-purple-600"><span class="currency-symbol">R</span>${product.price.toLocaleString('en-ZA', {minimumFractionDigits: 2})}</span>
+              <button onclick="addToCart(${product.id})" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-105">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterProducts(category) {
+      currentFilter = category;
+      document.querySelectorAll('.category-filter').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      renderProducts();
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      const existingItem = cart.find(item => item.id === productId);
+      if (existingItem) { existingItem.quantity += 1; } 
+      else { cart.push({ ...product, quantity: 1 }); }
+      updateCartUI();
+      const cartBtn = document.getElementById('cart-btn');
+      cartBtn.classList.add('cart-badge');
+      setTimeout(() => cartBtn.classList.remove('cart-badge'), 500);
+    }
+
+    function updateCartUI() {
+      const cartCount = document.getElementById('cart-count');
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      if (totalItems > 0) { cartCount.textContent = totalItems; cartCount.classList.remove('hidden'); }
+      else { cartCount.classList.add('hidden'); }
+      updateCartModal();
+    }
+
+    function updateCartModal() {
+      const cartItems = document.getElementById('cart-items');
+      const cartTotal = document.getElementById('cart-total');
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<p class="text-gray-500 text-center py-8 font-playfair text-lg">Your cart is empty</p>';
+        cartTotal.textContent = '0.00'; return;
+      }
+      cartItems.innerHTML = cart.map(item => `
+        <div class="flex justify-between items-center py-3 border-b border-gray-100">
+          <div class="flex items-center space-x-4">
+            <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8">${item.image}</div>
+            </div>
+            <div>
+              <p class="font-semibold text-gray-900">${item.name}</p>
+              <p class="text-sm text-gray-500">R${item.price.toLocaleString('en-ZA', {minimumFractionDigits: 2})} × ${item.quantity}</p>
+            </div>
+          </div>
+          <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      cartTotal.textContent = total.toLocaleString('en-ZA', {minimumFractionDigits: 2});
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      updateCartUI();
+    }
+
+    function toggleCart() {
+      document.getElementById('cart-modal').classList.toggle('hidden');
+    }
+
+    document.getElementById('cart-btn').addEventListener('click', toggleCart);
+    document.getElementById('cart-modal').addEventListener('click', function(e) {
+      if (e.target === this) toggleCart();
+    });
+
+    initCatalog();
+  </script>
+</body>
+</html>
